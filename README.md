@@ -58,33 +58,6 @@ Public entry points: `MiniProgramSDK`, `MiniProgramContainer`,
 
 ---
 
-## How this was built (reproducing from source)
-
-`MiniProgramSDK` is a SwiftPM *library* product, which `xcodebuild archive`
-emits as a static lib (no `.framework`) — so it can't be fed straight into
-`-create-xcframework`. The build tooling lives in the **source** repo
-(`mpsdk-source-ios`, under `xcf-build/`) and wraps the same sources as a
-dynamic-framework target with [xcodegen](https://github.com/yonaskolb/XcodeGen):
-
-```bash
-brew install xcodegen
-./xcf-build/build.sh /path/to/MiniProgramSDK
-# -> out/MiniProgramSDK.xcframework  (ios-arm64 + ios-arm64_x86_64-simulator)
-#    out/MiniProgramSDK.xcframework.zip + out/checksum.txt
-```
-
-Build details:
-- Two archives (`generic/platform=iOS` + `…iOS Simulator`) with
-  `BUILD_LIBRARY_FOR_DISTRIBUTION=YES`, merged via `-create-xcframework`. A
-  stable `.swiftinterface` is emitted so the binary survives consumer
-  compiler drift.
-- A build-only `Bundle.module` shim restores SwiftPM's resource accessor so
-  the bundled JS (`bridge.js`, `console-capture.js`, `network-capture.js`)
-  resolves from the framework bundle.
-- ZIPFoundation is statically linked in — the artifact is self-contained.
-
----
-
 ## Hardening with iXGuard
 
 This binary is intended to be processed by [Guardsquare
