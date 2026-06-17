@@ -1,0 +1,36 @@
+# ixguard.yml — Mini Program SDK (iOS) hardening profile
+#
+# Processes the COMPILED MiniProgramSDK.xcframework. No source required.
+#   ixguard -config ixguard.yml -output MiniProgramSDK-protected.xcframework MiniProgramSDK.xcframework
+#
+# NOTE: directive names are categorical. Confirm exact keys against your
+# licensed iXGuard version's reference (keys differ across major versions).
+
+verbose: true
+
+# --- Code obfuscation ---
+control-flow-obfuscation: high
+arithmetic-obfuscation: enabled
+string-encryption: enabled
+
+# --- Symbol renaming (keep the public SDK API so consumers can link) ---
+symbol-obfuscation:
+  enabled: true
+  keep:
+    - "MiniProgramSDK"
+    - "MiniProgramContainer"
+    - "MiniProgramBridge"
+    - "MiniProgramAppConfigStore"
+    - "MiniProgramDebugger"
+    - "MiniProgramSchemeHandler"
+    - "MiniProgramSecureSession"
+    - "MiniProgramAnalytics"
+    # Add every public delegate protocol and @objc member a host app uses.
+
+# --- Runtime Application Self-Protection ---
+rasp:
+  jailbreak-detection: enabled
+  debugger-detection: enabled
+  hook-detection: enabled
+  repackaging-detection: enabled
+  # Surface detections to the host app; do not hard-terminate from the SDK.
